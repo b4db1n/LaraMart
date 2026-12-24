@@ -1,7 +1,7 @@
 {
   "app": "LaraMart",
-  "version": "0.8.0",
-  "released_at": "2026-12-14",
+  "version": "1.0.0",
+  "released_at": "2026-12-24",
   "runtime": {
     "php": ">=8.3.0 <8.5.0",
     "node": ">=20.0.0 <23.0.0",
@@ -9,6 +9,8 @@
   },
   "packages": {
     "laravel/framework": "^13.0",
+    "laravel/sanctum": "^4.5",
+    "laravel/scout": "^11.11",
     "livewire/livewire": "^4.0",
     "livewire/flux": "^2.0",
     "livewire/volt": "^1.7",

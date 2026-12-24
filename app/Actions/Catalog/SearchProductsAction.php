@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ProductSearchService;
 use App\Support\CatalogCache;
 use App\Support\CategoryFilterSchema;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -14,10 +15,15 @@ use Illuminate\Support\Collection;
 
 class SearchProductsAction
 {
+    public function __construct(
+        private readonly ProductSearchService $searchService,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $filters
      * @return array{
      *     products: LengthAwarePaginator<int, Product>,
+     *     didYouMean: ?string,
      *     filterOptions: array{
      *         categories: Collection<int, Category>,
      *         brands: Collection<int, Brand>,
@@ -28,7 +34,7 @@ class SearchProductsAction
      *     }
      * }
      */
-    public function execute(array $filters, ?Category $scopedCategory = null): array
+    public function execute(array $filters, ?Category $scopedCategory = null, int $perPage = 24): array
     {
         $query = Product::query()
             ->active()
@@ -41,15 +47,17 @@ class SearchProductsAction
                     ->whereColumn('product_variants.product_id', 'products.id'),
             ]);
 
+        $didYouMean = null;
         $search = trim((string) ($filters['q'] ?? ''));
         if ($search !== '') {
-            $query->where(function (Builder $builder) use ($search): void {
-                $builder
-                    ->where('products.name', 'like', "%{$search}%")
-                    ->orWhereHas('brand', function (Builder $brandQuery) use ($search): void {
-                        $brandQuery->where('name', 'like', "%{$search}%");
-                    });
-            });
+            $searchResult = $this->searchService->searchProductIds($search);
+            $didYouMean = $searchResult['did_you_mean'];
+
+            if ($searchResult['ids'] === []) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereIn('products.id', $searchResult['ids']);
+            }
         }
 
         $categorySlug = trim((string) ($filters['kategori'] ?? ''));
@@ -138,10 +146,11 @@ class SearchProductsAction
             default => $query->latest('products.id'),
         };
 
-        $products = $query->paginate(24)->withQueryString();
+        $products = $query->paginate($perPage)->withQueryString();
 
         return [
             'products' => $products,
+            'didYouMean' => $didYouMean,
             'filterOptions' => CatalogCache::filterOptions(
                 $targetCategory,
                 $categoryIds,

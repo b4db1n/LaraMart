@@ -21,33 +21,14 @@ class GetHomepageDataAction
     public function execute(): array
     {
         $banners = CatalogCache::homepageBanners();
-
         $featuredCategories = CatalogCache::megaMenuCategories()->take(6)->values();
-
-        $bestSellers = Product::query()
-            ->active()
-            ->with(['seller', 'category', 'brand', 'variants', 'media'])
-            ->withCount('approvedReviews')
-            ->withAvg('approvedReviews', 'rating')
-            ->orderByDesc('approved_reviews_count')
-            ->orderByDesc('id')
-            ->limit(8)
-            ->get();
-
-        $newArrivals = Product::query()
-            ->active()
-            ->with(['seller', 'category', 'brand', 'variants', 'media'])
-            ->withCount('approvedReviews')
-            ->withAvg('approvedReviews', 'rating')
-            ->latest('id')
-            ->limit(8)
-            ->get();
+        $homepageProducts = CatalogCache::homepageProducts();
 
         return [
             'banners' => $banners,
             'featuredCategories' => $featuredCategories,
-            'bestSellers' => $bestSellers,
-            'newArrivals' => $newArrivals,
+            'bestSellers' => $homepageProducts['bestSellers'],
+            'newArrivals' => $homepageProducts['newArrivals'],
         ];
     }
 }

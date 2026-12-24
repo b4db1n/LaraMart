@@ -12,6 +12,17 @@
                 <p class="mt-1 text-sm text-slate-600">
                     Toplam <strong>{{ $products->total() }}</strong> ürün bulundu. Filtreler URL'de saklanır; linki doğrudan paylaşabilirsiniz.
                 </p>
+                @if (! empty($didYouMean))
+                    <p class="mt-2 text-sm text-indigo-700 dark:text-indigo-300">
+                        Yazım hatası algılandı — bunu mu demek istediniz?
+                        <a
+                            href="{{ route('search', ['q' => $didYouMean]) }}"
+                            class="font-bold underline decoration-indigo-400 hover:text-indigo-900"
+                        >
+                            "{{ $didYouMean }}"
+                        </a>
+                    </p>
+                @endif
             </div>
 
             <form method="GET" action="{{ route('search') }}" class="flex items-center gap-2">

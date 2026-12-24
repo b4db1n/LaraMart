@@ -133,6 +133,8 @@ Route::prefix('admin')
 
         Route::get('siparisler', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('siparisler/disa-aktar', [AdminOrderController::class, 'exportCsv'])->name('orders.export');
+        Route::post('siparisler/rapor-uret', [AdminOrderController::class, 'queueReport'])->name('orders.reports.queue');
+        Route::get('siparisler/raporlar/{filename}', [AdminOrderController::class, 'downloadReport'])->name('orders.reports.download');
 
         Route::get('kuponlar', [AdminCouponController::class, 'index'])->name('coupons.index');
         Route::post('kuponlar', [AdminCouponController::class, 'store'])->name('coupons.store');

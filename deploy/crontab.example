@@ -1,0 +1,2 @@
+# LaraMart Laravel Scheduler (Her dakika calisir)
+* * * * * www-data cd /var/www/laramart && php artisan schedule:run >> /dev/null 2>&1

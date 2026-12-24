@@ -6,6 +6,9 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Seller;
 use App\Services\CommissionCalculator;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 test('calculates category-based commission rates accurately for electronics 8% and clothing 15%', function () {
     $calculator = new CommissionCalculator;

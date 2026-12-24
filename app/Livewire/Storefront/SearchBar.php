@@ -4,7 +4,7 @@ namespace App\Livewire\Storefront;
 
 use App\Models\Brand;
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\ProductSearchService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -48,16 +48,18 @@ class SearchBar extends Component
             ];
         }
 
-        $products = Product::query()
-            ->active()
-            ->with(['brand', 'variants', 'media'])
-            ->where(function (Builder $builder) use ($term): void {
-                $builder
-                    ->where('name', 'like', "%{$term}%")
-                    ->orWhereHas('brand', fn (Builder $brandQuery) => $brandQuery->where('name', 'like', "%{$term}%"));
-            })
-            ->limit(5)
-            ->get();
+        $searchResult = app(ProductSearchService::class)->searchProductIds($term);
+        $topIds = array_slice($searchResult['ids'], 0, 5);
+
+        $products = $topIds !== []
+            ? Product::query()
+                ->active()
+                ->with(['brand', 'variants', 'media'])
+                ->whereIn('id', $topIds)
+                ->get()
+                ->sortBy(static fn (Product $p): int => (int) array_search($p->id, $topIds, true))
+                ->values()
+            : collect();
 
         $brands = Brand::query()
             ->where('name', 'like', "%{$term}%")

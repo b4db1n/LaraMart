@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateOrdersReportJob;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -22,10 +25,44 @@ class OrderController extends Controller
             $query->where('payment_status', $paymentStatus);
         }
 
+        $reportFiles = collect(Storage::disk('local')->files('reports'))
+            ->filter(static fn (string $path): bool => str_ends_with($path, '.csv'))
+            ->map(static fn (string $path): string => basename($path))
+            ->sortDesc()
+            ->take(5)
+            ->values();
+
         return view('admin.orders.index', [
             'orders' => $query->paginate(20)->withQueryString(),
             'paymentStatus' => $paymentStatus,
             'paidTotal' => round((float) Order::query()->where('payment_status', 'paid')->sum('total'), 2),
+            'reportFiles' => $reportFiles,
+        ]);
+    }
+
+    public function queueReport(Request $request): RedirectResponse
+    {
+        $paymentStatus = (string) $request->input('odeme', '');
+
+        GenerateOrdersReportJob::dispatch(
+            requestedByUserId: (int) $request->user()->id,
+            paymentStatus: $paymentStatus,
+        );
+
+        return redirect()
+            ->route('admin.orders.index', $paymentStatus !== '' ? ['odeme' => $paymentStatus] : [])
+            ->with('status', 'Sipariş raporu üretim işi kuyruğa alındı. Hazır olduğunda aşağıdan indirebilirsiniz.');
+    }
+
+    public function downloadReport(string $filename): StreamedResponse
+    {
+        abort_unless((bool) preg_match('/^[A-Za-z0-9._-]+\.csv$/', $filename), 404);
+
+        $path = 'reports/'.$filename;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 

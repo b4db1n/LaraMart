@@ -7,7 +7,7 @@ Set-StrictMode -Version Latest
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
-$script:AppVersion = '0.8.0'
+$script:AppVersion = '1.0.0'
 $script:ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $script:LogDir = Join-Path $script:ProjectRoot 'logs'
 $script:LogFile = Join-Path $script:LogDir 'last-run.log'

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Products;
 
+use App\Jobs\ProcessProductImageJob;
 use App\Models\Product;
 use App\Models\Seller;
 use Illuminate\Http\UploadedFile;
@@ -46,6 +47,10 @@ class CreateSellerProductAction
 
             foreach ($images as $image) {
                 $product->addMedia($image)->toMediaCollection('products');
+            }
+
+            if ($images !== []) {
+                ProcessProductImageJob::dispatch($product->id)->afterCommit();
             }
 
             return $product;

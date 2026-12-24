@@ -2,6 +2,7 @@
 
 namespace App\Actions\Products;
 
+use App\Jobs\ProcessProductImageJob;
 use App\Models\Product;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +48,10 @@ class UpdateSellerProductAction
 
             foreach ($images as $image) {
                 $product->addMedia($image)->toMediaCollection('products');
+            }
+
+            if ($images !== []) {
+                ProcessProductImageJob::dispatch($product->id)->afterCommit();
             }
 
             return $product->refresh();

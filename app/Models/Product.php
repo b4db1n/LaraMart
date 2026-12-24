@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Scout\Searchable;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -18,7 +19,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Product extends Model implements HasMedia
 {
     /** @use HasFactory<ProductFactory> */
-    use HasFactory, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, Searchable;
 
     protected $fillable = [
         'seller_id',
@@ -38,6 +39,26 @@ class Product extends Model implements HasMedia
         return [
             'attributes' => 'array',
         ];
+    }
+
+    /**
+     * Laravel Scout arama indeksine gönderilecek alanlar (database + Meilisearch uyumlu).
+     *
+     * @return array{id: int, name: string, slug: string, description: string}
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'name' => (string) $this->name,
+            'slug' => (string) $this->slug,
+            'description' => (string) ($this->description ?? ''),
+        ];
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status === 'active';
     }
 
     public function registerMediaCollections(): void

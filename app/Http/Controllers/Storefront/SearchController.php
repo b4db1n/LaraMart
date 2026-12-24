@@ -29,6 +29,7 @@ class SearchController extends Controller
         return view('storefront.search', [
             'filters' => $filters,
             'products' => $result['products'],
+            'didYouMean' => $result['didYouMean'],
             'filterOptions' => $result['filterOptions'],
         ]);
     }

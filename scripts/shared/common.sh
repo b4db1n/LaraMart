@@ -5,7 +5,7 @@
 set -euo pipefail
 
 export LC_ALL="${LC_ALL:-C.UTF-8}"
-APP_VERSION="0.8.0"
+APP_VERSION="1.0.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LOG_DIR="$PROJECT_ROOT/logs"

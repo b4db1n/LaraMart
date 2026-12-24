@@ -7,16 +7,46 @@
                     Ödenmiş Sipariş Toplamı: <strong class="text-indigo-700">{{ number_format($paidTotal, 2, ',', '.') }} TL</strong>
                 </p>
             </div>
-            <a
-                href="{{ route('admin.orders.export', $paymentStatus !== '' ? ['odeme' => $paymentStatus] : []) }}"
-                data-test="export-orders-csv"
-                class="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
-            >
-                Excel / CSV Olarak İndir ↓
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="POST" action="{{ route('admin.orders.reports.queue') }}">
+                    @csrf
+                    <input type="hidden" name="odeme" value="{{ $paymentStatus }}">
+                    <button
+                        type="submit"
+                        data-test="queue-orders-report"
+                        class="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition"
+                    >
+                        Kuyrukta Rapor Üret
+                    </button>
+                </form>
+                <a
+                    href="{{ route('admin.orders.export', $paymentStatus !== '' ? ['odeme' => $paymentStatus] : []) }}"
+                    data-test="export-orders-csv"
+                    class="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                >
+                    Excel / CSV Olarak İndir ↓
+                </a>
+            </div>
         </div>
 
         <x-admin.nav />
+
+        @if (isset($reportFiles) && $reportFiles->isNotEmpty())
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2">
+                <p class="text-xs font-bold uppercase tracking-wider text-indigo-800">Kuyrukta Üretilmiş Hazır Raporlar</p>
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($reportFiles as $file)
+                        <a
+                            href="{{ route('admin.orders.reports.download', $file) }}"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                            <span>{{ $file }}</span>
+                            <span>↓</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="flex flex-wrap items-center gap-2">
             @foreach (['' => 'Tümü', 'paid' => 'Ödendi', 'pending' => 'Bekliyor', 'failed' => 'Başarısız'] as $key => $label)
